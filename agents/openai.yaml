@@ -1,0 +1,3 @@
+interface:
+  display_name: "论文精读与讲解"
+  short_description: "根据论文和读稿生成图文精读与带逐页演讲者备注的 PowerPoint"
