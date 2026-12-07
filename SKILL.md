@@ -27,7 +27,7 @@ description: 根据论文标题、链接、PDF 或已有读稿，制作和更新
 - 可使用本技能自带的 Python 3 标准库检查脚本核对图片路径、PPTX 中图像关系与 notes 正文：
 
   ```text
-  python <技能目录>/scripts/verify_outputs.py --markdown <精读.md> --pptx <讲解.pptx>
+  python3 <技能目录>/scripts/verify_outputs.py --markdown <精读.md> --pptx <讲解.pptx>
   ```
 
-  只交付一种时传入对应参数。脚本检查文件结构，讲稿是否贴合画面、论证是否准确仍应逐页审阅。说明实际交付位置和未能核实的事项。
+  只交付一种时传入对应参数。Windows 也可用 `py -3` 启动。脚本检查文件结构，讲稿是否贴合画面、论证是否准确仍应逐页审阅。说明实际交付位置和未能核实的事项。

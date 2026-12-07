@@ -57,7 +57,7 @@ $paper-deep-reading 请精读 https://arxiv.org/abs/2604.12617。
 | [`scripts/build_pptx.cjs`](scripts/build_pptx.cjs) | 从 JSON 生成含嵌入图片、可编辑文字和原生演讲者备注的 PPTX | Node.js 与 `pptxgenjs`，已验证 4.0.1 |
 | [`scripts/verify_outputs.py`](scripts/verify_outputs.py) | 检查 Markdown 配图路径、PPTX 内嵌图和逐页备注正文 | Python 3 标准库 |
 
-技能可使用 Codex 当前环境提供的其他 PPTX 工具。备用脚本的 JSON 示例见 [组会课件与备注](references/presentation-guide.md)。精读的写法见 [精读指南](references/reading-guide.md)。
+安装和调用技能本身无需安装 Node.js 或 Python。仅在使用相应备用脚本时准备表中的运行条件。备用导出脚本的依赖安装命令与 JSON 示例见 [组会课件与备注](references/presentation-guide.md)。精读的写法见 [精读指南](references/reading-guide.md)。
 
 ## 反馈与贡献
 

@@ -12,12 +12,11 @@ from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
 
-LINK_TARGET = r"<([^>\n]+)>|([^\s)]+)"
-INLINE_IMAGE = re.compile(r"!\[[^\]\n]*\]\(\s*(?:" + LINK_TARGET + r")")
-LINK_DEFINITION = re.compile(
-    r"^[ ]{0,3}\[([^\]\n]+)\]:[ \t]*(?:" + LINK_TARGET + r")", re.M
-)
-IMAGE_REFERENCE = re.compile(r"!\[([^\]\n]+)\](?:\[([^\]\n]*)\])?")
+ANGLE_TARGET = re.compile(r"<([^>\n]+)>")
+INLINE_DESTINATION = re.compile(r"\(\s*")
+LINK_DEFINITION = re.compile(r"^[ ]{0,3}\[([^\]\n]+)\]:[ \t]*", re.M)
+IMAGE_REFERENCE = re.compile(r"!\[([^\]\n]*)\](?:\[([^\]\n]*)\])?")
+INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
 FENCE_LINE = re.compile(r"^[ ]{0,3}(" + chr(96) + r"{3,}|~{3,})(.*)$")
 
 
@@ -50,12 +49,44 @@ def prose_lines(markdown):
             yield line
 
 
+def link_target(text, start):
+    angle = ANGLE_TARGET.match(text, start)
+    if angle:
+        return angle[1]
+
+    end = start
+    depth = 0
+    while end < len(text) and not text[end].isspace():
+        character = text[end]
+        if character == "\\" and text[end + 1:end + 2] in ("(", ")"):
+            end += 2
+            continue
+        if character == "(":
+            depth += 1
+        elif character == ")":
+            if depth == 0:
+                break
+            depth -= 1
+        end += 1
+    if depth:
+        return ""
+    return re.sub(r"\\([()])", r"\1", text[start:end])
+
+
 def figure_targets(markdown):
-    prose = "\n".join(prose_lines(markdown))
-    targets = [a or b for a, b in INLINE_IMAGE.findall(prose)]
-    definitions = {k.lower().strip(): a or b for k, a, b in LINK_DEFINITION.findall(prose)}
-    for alt, key in IMAGE_REFERENCE.findall(INLINE_IMAGE.sub("", prose)):
-        target = definitions.get((key or alt).lower().strip())
+    prose = "\n".join(INLINE_CODE.sub(" ", line) for line in prose_lines(markdown))
+    definitions = {
+        match[1].lower().strip(): link_target(prose, match.end())
+        for match in LINK_DEFINITION.finditer(prose)
+    }
+    targets = []
+    for match in IMAGE_REFERENCE.finditer(prose):
+        alt, key = match.groups()
+        inline = INLINE_DESTINATION.match(prose, match.end()) if key is None else None
+        if inline:
+            target = link_target(prose, inline.end())
+        else:
+            target = definitions.get((key or alt).lower().strip())
         if target:
             targets.append(target)
         elif key is not None:
